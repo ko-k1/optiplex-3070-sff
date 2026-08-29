@@ -1,0 +1,13 @@
+# Downloaded artifacts (re-fetch via scripts/download-assets.ps1)
+scripts/assets/
+
+# Large re-downloadable utility bundles (download-assets.ps1 re-syncs extras/)
+extras/USBToolBoxTool/
+extras/HeliPort.dmg
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
