@@ -57,7 +57,7 @@
 				<key>EnableSafeModeSlide</key>
 				<true />
 				<key>EnableWriteUnprotector</key>
-				<false />
+				<true />
 				<key>FixupAppleEfiImages</key>
 				<true />
 				<key>ForceBooterSignature</key>
@@ -69,7 +69,7 @@
 				<key>ProtectSecureBoot</key>
 				<false />
 				<key>ProtectUefiServices</key>
-				<false />
+				<true />
 				<key>ProvideCustomSlide</key>
 				<true />
 				<key>ProvideMaxSlide</key>
@@ -550,7 +550,7 @@
 				<key>ConsoleFont</key>
 				<string></string>
 				<key>ConsoleMode</key>
-				<string></string>
+				<string>Max</string>
 				<key>DirectGopRendering</key>
 				<false />
 				<key>ForceResolution</key>
@@ -642,7 +642,7 @@
 				<key>IgnoreInvalidFlexRatio</key>
 				<false />
 				<key>ReleaseUsbOwnership</key>
-				<false />
+				<true />
 				<key>ReloadOptionRoms</key>
 				<false />
 				<key>RequestBootVarRouting</key>
