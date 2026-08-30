@@ -2,7 +2,7 @@
 <#
 .DESCRIPTION
 Fetches and unpacks pinned GitHub release assets used to assemble the OptiPlex 3070 SFF
-Tahoe 26.6 Hackintosh EFI. Safe to re-run; already-downloaded archives are skipped.
+Monterey 12.7.6 Hackintosh EFI. Safe to re-run; already-downloaded archives are skipped.
 #>
 [CmdletBinding()]
 param(
@@ -113,17 +113,12 @@ $dest = Join-Path $Assets 'RealtekRTL8111'
 if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
 Expand-ZipTo $rtl $dest
 
-# --- Intel Wi-Fi: itlwm.kext (Tahoe-compatible via HeliPort) ---
-Write-Host "[itlwm]"
-$itl = Get-ReleaseZip 'OpenIntelWireless/itlwm' 'itlwm_*.kext.zip'
-$dest = Join-Path $Assets 'itlwm'
+# --- Intel Wi-Fi: AirportItlwm.kext (Monterey build, native AirPort menu) ---
+Write-Host "[AirportItlwm (Monterey)]"
+$itl = Get-ReleaseZip 'OpenIntelWireless/itlwm' 'AirportItlwm_*Monterey*.zip'
+$dest = Join-Path $Assets 'AirportItlwm'
 if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
 Expand-ZipTo $itl $dest
-
-# --- Intel Wi-Fi: HeliPort app (dmg, kept for extras/) ---
-Write-Host "[HeliPort]"
-$hlp = Get-ReleaseAsset 'OpenIntelWireless/HeliPort' 'HeliPort.dmg'
-Write-Host "  -> $hlp"
 
 # --- Intel Bluetooth ---
 Write-Host "[IntelBluetoothFirmware]"
@@ -175,7 +170,6 @@ $macserialPath = Get-ChildItem -Path $ocTools -Filter 'macserial.exe' -Recurse |
 if ($macserialPath) { Copy-Item $macserialPath.FullName (Join-Path $Extras 'macserial.exe') -Force }
 $iaslPath = Get-ChildItem -Path (Join-Path $Assets 'win') -Filter 'iasl.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($iaslPath) { Copy-Item $iaslPath.FullName (Join-Path $Extras 'iasl.exe') -Force }
-if (Test-Path (Join-Path $Assets 'HeliPort.dmg')) { Copy-Item (Join-Path $Assets 'HeliPort.dmg') $Extras -Force }
 $tbDist = Join-Path $Assets 'USBToolBoxTool\dist'
 if (Test-Path $tbDist) {
     $tbExtras = Join-Path $Extras 'USBToolBoxTool'

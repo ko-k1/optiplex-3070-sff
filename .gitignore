@@ -3,7 +3,6 @@ scripts/assets/
 
 # Large re-downloadable utility bundles (download-assets.ps1 re-syncs extras/)
 extras/USBToolBoxTool/
-extras/HeliPort.dmg
 
 # OS / editor noise
 .DS_Store

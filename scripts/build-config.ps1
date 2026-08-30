@@ -84,9 +84,9 @@ $bq = (Find-Key $booter 'Quirks').NextSibling
 Set-Scalar $bq 'AvoidRuntimeDefrag' '<true/>'
 Set-Scalar $bq 'DevirtualiseMmio' '<true/>'
 Set-Scalar $bq 'EnableSafeModeSlide' '<true/>'
-Set-Scalar $bq 'EnableWriteUnprotector' '<false/>'
+Set-Scalar $bq 'EnableWriteUnprotector' '<true/>'
 Set-Scalar $bq 'ProtectSecureBoot' '<false/>'
-Set-Scalar $bq 'ProtectUefiServices' '<false/>'
+Set-Scalar $bq 'ProtectUefiServices' '<true/>'
 Set-Scalar $bq 'ProvideCustomSlide' '<true/>'
 Set-Scalar $bq 'RebuildAppleMemoryMap' '<true/>'
 Set-Scalar $bq 'ResizeAppleGpuBars' '<integer>-1</integer>'
@@ -148,7 +148,7 @@ $kexts = @'
 <dict><key>Arch</key><string>Any</string><key>BundlePath</key><string>RestrictEvents.kext</string><key>Comment</key><string>SMBIOS/spoof tweaks</string><key>Enabled</key><true/><key>ExecutablePath</key><string>Contents/MacOS/RestrictEvents</string><key>MaxKernel</key><string></string><key>MinKernel</key><string></string><key>PlistPath</key><string>Contents/Info.plist</string></dict>
 <dict><key>Arch</key><string>Any</string><key>BundlePath</key><string>NVMeFix.kext</string><key>Comment</key><string>NVMe power/APST</string><key>Enabled</key><true/><key>ExecutablePath</key><string>Contents/MacOS/NVMeFix</string><key>MaxKernel</key><string></string><key>MinKernel</key><string></string><key>PlistPath</key><string>Contents/Info.plist</string></dict>
 <dict><key>Arch</key><string>Any</string><key>BundlePath</key><string>RealtekRTL8111.kext</string><key>Comment</key><string>Ethernet</string><key>Enabled</key><true/><key>ExecutablePath</key><string>Contents/MacOS/RealtekRTL8111</string><key>MaxKernel</key><string></string><key>MinKernel</key><string></string><key>PlistPath</key><string>Contents/Info.plist</string></dict>
-<dict><key>Arch</key><string>x86_64</string><key>BundlePath</key><string>itlwm.kext</string><key>Comment</key><string>Intel Wi-Fi (pair with HeliPort app)</string><key>Enabled</key><true/><key>ExecutablePath</key><string>Contents/MacOS/itlwm</string><key>MaxKernel</key><string></string><key>MinKernel</key><string></string><key>PlistPath</key><string>Contents/Info.plist</string></dict>
+<dict><key>Arch</key><string>x86_64</string><key>BundlePath</key><string>AirportItlwm.kext</string><key>Comment</key><string>Intel Wi-Fi (native AirPort, Monterey build)</string><key>Enabled</key><true/><key>ExecutablePath</key><string>Contents/MacOS/AirportItlwm</string><key>MaxKernel</key><string></string><key>MinKernel</key><string></string><key>PlistPath</key><string>Contents/Info.plist</string></dict>
 <dict><key>Arch</key><string>Any</string><key>BundlePath</key><string>IntelBluetoothFirmware.kext</string><key>Comment</key><string>Intel Bluetooth firmware upload</string><key>Enabled</key><true/><key>ExecutablePath</key><string>Contents/MacOS/IntelBluetoothFirmware</string><key>MaxKernel</key><string></string><key>MinKernel</key><string></string><key>PlistPath</key><string>Contents/Info.plist</string></dict>
 <dict><key>Arch</key><string>Any</string><key>BundlePath</key><string>BlueToolFixup.kext</string><key>Comment</key><string>BT firmware loader</string><key>Enabled</key><true/><key>ExecutablePath</key><string>Contents/MacOS/BlueToolFixup</string><key>MaxKernel</key><string></string><key>MinKernel</key><string></string><key>PlistPath</key><string>Contents/Info.plist</string></dict>
 <dict><key>Arch</key><string>Any</string><key>BundlePath</key><string>USBToolBox.kext</string><key>Comment</key><string>USB injector (toolbox personality)</string><key>Enabled</key><true/><key>ExecutablePath</key><string>Contents/MacOS/USBToolBox</string><key>MaxKernel</key><string></string><key>MinKernel</key><string></string><key>PlistPath</key><string>Contents/Info.plist</string></dict>
@@ -193,7 +193,7 @@ Set-Scalar $mSec 'BlacklistAppleUpdate' '<true/>'
 Set-Scalar $mSec 'DmgLoading' '<string>Signed</string>'
 Set-Scalar $mSec 'ExposeSensitiveData' '<integer>6</integer>'
 Set-Scalar $mSec 'ScanPolicy' '<integer>2179331</integer>'
-Set-Scalar $mSec 'SecureBootModel' '<string>Disabled</string>'
+Set-Scalar $mSec 'SecureBootModel' '<string>Default</string>'
 Set-Scalar $mSec 'Vault' '<string>Optional</string>'
 Replace-Container (Find-Key $misc 'Tools').NextSibling '<array/>'
 
@@ -201,7 +201,7 @@ Replace-Container (Find-Key $misc 'Tools').NextSibling '<array/>'
 $nvram = Find-Section 'NVRAM'
 $oc = (Find-Key (Find-Key $nvram 'Add').NextSibling '7C436110-AB2A-4BBB-A880-FE41995C9F82').NextSibling
 Remove-Key $oc '#INFO (prev-lang:kbd)'
-Set-Scalar $oc 'boot-args' '<string>-v keepsyms=1 revpatch=sbvmm -ibtcompatbeta igfxonln=1</string>'
+Set-Scalar $oc 'boot-args' '<string>-v keepsyms=1 -ibtcompatbeta igfxonln=1</string>'
 Set-Scalar $oc 'csr-active-config' '<data>AAAAAA==</data>'
 Set-Scalar $oc 'prev-lang:kbd' '<data>ZW46MjUy</data>'
 Set-Scalar $oc 'ForceDisplayRotationInEFI' '<integer>0</integer>'
@@ -236,11 +236,12 @@ Replace-Container (Find-Key $uefi 'Drivers').NextSibling @'
 </array>
 '@
 $uOut = (Find-Key $uefi 'Output').NextSibling
+Set-Scalar $uOut 'ConsoleMode' '<string>Max</string>'
 Set-Scalar $uOut 'Resolution' '<string>Max</string>'
 Set-Scalar $uOut 'TextRenderer' '<string>BuiltinGraphics</string>'
 Set-Scalar $uOut 'UIScale' '<integer>0</integer>'
 $uq = (Find-Key $uefi 'Quirks').NextSibling
-Set-Scalar $uq 'ReleaseUsbOwnership' '<false/>'
+Set-Scalar $uq 'ReleaseUsbOwnership' '<true/>'
 Set-Scalar $uq 'RequestBootVarRouting' '<true/>'
 Set-Scalar $uq 'ResizeGpuBars' '<integer>-1</integer>'
 Replace-Container (Find-Key $uefi 'ReservedMemory').NextSibling '<array/>'

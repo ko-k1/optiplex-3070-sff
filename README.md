@@ -1,7 +1,7 @@
-# Hackintosh – Dell OptiPlex 3070 SFF
+# Hackintosh – Dell OptiPlex 3070 SFF (macOS Monterey 12.7.6)
 
 OpenCore EFI for a **Dell OptiPlex 3070 SFF** (Coffee Lake, i5-9500 / UHD 630, no dGPU)
-targeting **macOS Tahoe 26.6**. Modeled on the proven `mcezzare/hackintosh-optiplex-3070`
+targeting **macOS Monterey 12.7.6**. Modeled on the proven `mcezzare/hackintosh-optiplex-3070`
 configuration, modernized for OpenCore **1.0.7** and updated drivers/kexts.
 
 > **README first.** This is a fully validated EFI (see [Validation](#validation)), but it is
@@ -22,15 +22,15 @@ configuration, modernized for OpenCore **1.0.7** and updated drivers/kexts.
 | RAM | DDR4-2666 (SODIMM on SFF) | ✅ |
 | Storage | NVMe / SATA | ✅ (NVMeFix for APST/power) |
 | Ethernet | Realtek RTL8111/RTL8168 | ✅ (RealtekRTL8111) |
-| Wi-Fi | Intel Wireless-AC 9560 | ⚠️ via itlwm + HeliPort (see Wi-Fi) |
-| Bluetooth | Intel Bluetooth 5.0 | ⚠️ firmware load requires BlueToolFixup |
+| Wi-Fi | Intel Wireless-AC 9560 | ✅ via AirportItlwm (native AirPort) |
+| Bluetooth | Intel Bluetooth 5.0 | ✅ firmware load via BlueToolFixup |
 | Audio | Realtek ALC3234 (ALC255) | ✅ layout-id 11 |
 | Display output | DP / HDMI | ✅ |
 | Sleep / wake | — | ⚠️ see BIOS `Block Sleep` toggle |
 
 The 3070 SFF ships with an Intel Wi-Fi/BT card that **cannot** be replaced with a
 common BCM94360 m.2 (proprietary Dell 2230 connector on some boards). This EFI therefore
-uses the Intel-native path (`itlwm.kext` + HeliPort app, `IntelBluetoothFirmware` +
+uses the Intel-native path (`AirportItlwm` Monterey build + `IntelBluetoothFirmware` +
 `BlueToolFixup`).
 
 ---
@@ -64,7 +64,7 @@ EFI/
 
 ```
 Lilu > VirtualSMC > SMCProcessor > SMCSuperIO > WhateverGreen > AppleALC >
-RestrictEvents > NVMeFix > RealtekRTL8111 > itlwm >
+RestrictEvents > NVMeFix > RealtekRTL8111 > AirportItlwm >
 IntelBluetoothFirmware > BlueToolFixup > USBToolBox > UTBDefault
 ```
 
@@ -99,8 +99,8 @@ will boot even before you run the `setup_var` commands, but do both for a clean 
 
 ### 2. Build the installer USB
 
-1. Create a **macOS Tahoe 26.6** installer stick from a Mac:
-   `sudo /Applications/Install\ macOS\ Tahoe.app/Contents/Resources/createinstallmedia --volume /Volumes/MyUSB`
+1. Create a **macOS Monterey 12.7.6** installer stick from a Mac:
+   `sudo /Applications/Install\ macOS\ Monterey.app/Contents/Resources/createinstallmedia --volume /Volumes/MyUSB`
 2. Mount the USB's ESP and replace its `EFI` folder with this repo's `EFI/`.
 3. **Regenerate SMBIOS** (step 3) before first boot.
 
@@ -117,7 +117,10 @@ extras/macserial.exe -m iMac19,1
 `PlatformInfo → Generic` → `SystemSerialNumber`, `MLB`, `SystemUUID`, `ROM` in
 `config.plist`. Keep `SpoofVendor = true` (never spoof a real Mac's values).
 
-After boot, sign into iMessage/FaceTime via the standard
+`iMac19,1` is a Monterey-era model: Apple supports macOS 12 on it natively, so
+`Misc → Security → SecureBootModel = Default` gives a properly sealed system volume
+and full OTA updates for the lifetime of Monterey. After boot, sign into
+iMessage/FaceTime via the standard
 [iservices](https://dortania.github.io/OpenCore-Post-Install/universal/iservices.html)
 procedure.
 
@@ -134,10 +137,12 @@ specific machine and avoid untested ports:
 3. Add `UTBMap.kext` to `EFI/OC/Kexts` and to `Kernel → Add` (after `UTBDefault`
    in load order).
 
-### 5. Wi-Fi helper app
+### 5. Wi-Fi
 
-`itlwm` provides macOS network interoperation but the UI is via the **HeliPort** app —
-copy `extras/HeliPort.dmg` to the machine, install, and connect there.
+`AirportItlwm` (Monterey build) provides **native** Wi-Fi through the standard
+AirPort menu — no third-party helper app is required. It is bundled in `EFI/OC/Kexts`
+and matched specifically to macOS 12; if you later move to a different macOS major
+version, re-fetch the matching build via `scripts/download-assets.ps1`.
 
 ---
 
@@ -146,17 +151,18 @@ copy `extras/HeliPort.dmg` to the machine, install, and connect there.
 | Area | This EFI | Reference (`mcezzare`, OC 1.0.0) | Why |
 |---|---|---|---|
 | OpenCore | 1.0.7 (validated) | 1.0.0 | modern security/bug fixes |
-| SMBIOS | `iMac19,1` | `iMac19,1` | architecture match (UHD 630 / 9th gen) |
+| Target macOS | Monterey 12.7.6 | (generally applicable) | explicit Monterey integration |
+| SMBIOS | `iMac19,1` | `iMac19,1` | native macOS 12 support (UHD 630 / 9th gen) |
+| `Misc→Security→SecureBootModel` | `Default` | `Default` | sealed system volume + OTA on native model |
 | `Kernel→Quirks→XhciPortLimit` | `false` | `true` | handled by USBToolBox map |
 | `Kernel→Quirks→DisableIoMapper` | `false` | `false` | assumes VT-d off in BIOS |
-| `Misc→Security→SecureBootModel` | `Disabled` | `Default` | full OTA updates + `revpatch=sbvmm` |
 | `Misc→Security→ScanPolicy` | `0xF0103` | `0x10F0003` | standard Dortania value (incl. NVMe) |
 | `Misc→Boot→PickerMode` | `External` (OpenCanopy) | disabled GUI | ships GoldenGate theme |
 | `Misc→Boot→HideAuxiliary` | `false` | — | Recovery/tools visible by default |
-| Wi-Fi | `itlwm` + HeliPort | `AirportItlwm` | stable on current macOS, avoids kext version pins across OS versions |
+| Wi-Fi | `AirportItlwm` (Monterey) | `AirportItlwm` | native AirPort, no companion app |
 | USB | USBToolBox + UTBDefault | Chromium/`UTBMap`-style | works out-of-box; map later |
 | Audio | layout-id `11` (ALC255) | layout-id `11` | same |
-| `boot-args` | `-v keepsyms=1 revpatch=sbvmm -ibtcompatbeta igfxonln=1` | subset | OTA + Intel BT + verbose-on-panic |
+| `boot-args` | `-v keepsyms=1 -ibtcompatbeta igfxonln=1` | subset | verbose boot + Intel BT + online outputs |
 
 `-v` keeps the boot verbose (useful for first boots/debugging). Remove `-v` for a
 clean boot once everything is stable. `igfxonln=1` forces all display outputs online;
@@ -164,7 +170,7 @@ drop it if you use a single monitor and want a cleaner power state.
 
 ### NVRAM / boot-args
 
-- `boot-args: -v keepsyms=1 revpatch=sbvmm -ibtcompatbeta igfxonln=1`
+- `boot-args: -v keepsyms=1 -ibtcompatbeta igfxonln=1`
 - `csr-active-config: 00000000` (SIP enabled)
 - `prev-lang:kbd: en:252`, `run-efi-updater: No`
 
@@ -216,7 +222,6 @@ scripts/
 └─ assets/                 # downloaded artifacts (see download-assets.ps1)
 extras/
 ├─ macserial.exe           # use to regenerate SMBIOS values
-├─ HeliPort.dmg            # Wi-Fi helper app for itlwm
 ├─ USBToolBoxTool/         # Windows USB-mapping tool (run Windows.exe)
 └─ iasl.exe                # ACPI compiler for editing SSDTs
 ```
@@ -241,6 +246,11 @@ scripts\assets\opencore-1.0.7\Utilities\ocvalidate\ocvalidate.exe EFI\OC\config.
 - **OpenCanopy theme**: Resources are the official `GoldenGate` assets from
   `acidanthera/OcBinaryData`. `PickerVariant = Auto` selects them when
   `PickerMode = External`.
+- **Wi-Fi kext is OS-specific**: `AirportItlwm` is version-pinned per macOS major.
+  This repo ships the **Monterey** build (v2.3.0). Upgrading macOS to a newer major
+  version requires re-downloading the matching `AirportItlwm` build from
+  [OpenIntelWireless/itlwm](https://github.com/OpenIntelWireless/itlwm/releases) —
+  `scripts/download-assets.ps1` will fetch the Monterey build by default.
 - **Audio device via HDMI/DP**: layout-id 11 drives the ALC255 codec; the UHD 630
   HDMI audio is handled by AppleALC/WhateverGreen via `hda-gfx` properties.
 
@@ -253,5 +263,5 @@ scripts\assets\opencore-1.0.7\Utilities\ocvalidate\ocvalidate.exe EFI\OC\config.
 - [acidanthera/OpenCorePkg](https://github.com/acidanthera/OpenCorePkg)
   + [corpnewt/GenSMBIOS](https://github.com/corpnewt/GenSMBIOS)
 - [OpenIntelWireless/itlwm](https://github.com/OpenIntelWireless/itlwm)
-  + [HeliPort](https://github.com/OpenIntelWireless/HeliPort)
+  (AirportItlwm Monterey build)
 - [USBToolBox/kext](https://github.com/USBToolBox/kext) + [tool](https://github.com/USBToolBox/tool)
